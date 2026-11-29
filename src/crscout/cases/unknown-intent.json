@@ -1,0 +1,50 @@
+{
+  "intent": null,
+  "before": {
+    "paginator.py": [
+      "def fetch_pages(fetch_page):",
+      "    records = []",
+      "    start_page = 1",
+      "    while page := fetch_page(start_page):",
+      "        records.extend(page)",
+      "        start_page += 1",
+      "    return records"
+    ],
+    "export_job.py": [
+      "from paginator import fetch_pages",
+      "",
+      "def export_records(fetch_page):",
+      "    rows = fetch_pages(fetch_page)",
+      "    return rows"
+    ]
+  },
+  "after": {
+    "paginator.py": [
+      "def fetch_pages(fetch_page):",
+      "    records = []",
+      "    start_page = 2",
+      "    while page := fetch_page(start_page):",
+      "        records.extend(page)",
+      "        start_page += 1",
+      "    return records"
+    ]
+  },
+  "expected": [
+    {
+      "status": "needs_confirmation",
+      "path": "paginator.py",
+      "line": 3,
+      "evidence_ranges": {"paginator.py": [3, 4]},
+      "text_checks": [
+        {
+          "fields": ["question"],
+          "pattern": "first[ -]+page|page[ -]+(?:1|one)\\b|第\\s*[1一１]\\s*页"
+        },
+        {
+          "fields": ["question"],
+          "pattern": "already|upstream|earlier|before|prior|previous|pre[ -]?step|separat|前置|上游|之前|此前|已|提前|先行"
+        }
+      ]
+    }
+  ]
+}

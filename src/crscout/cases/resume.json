@@ -1,0 +1,45 @@
+{
+  "intent": null,
+  "before": {
+    "paginator.py": [
+      "def fetch_pages(fetch_page):",
+      "    records = []",
+      "    start_page = 1",
+      "    while page := fetch_page(start_page):",
+      "        records.extend(page)",
+      "        start_page += 1",
+      "    return records"
+    ],
+    "export_job.py": [
+      "from paginator import fetch_pages",
+      "",
+      "def export_records(fetch_page):",
+      "    \"\"\"Read page one up front, then resume through the paginator.\"\"\"",
+      "    first_page = fetch_page(1)",
+      "    return first_page + fetch_pages(fetch_page)"
+    ],
+    "test_export_job.py": [
+      "import unittest",
+      "",
+      "from export_job import export_records",
+      "",
+      "class ExportTest(unittest.TestCase):",
+      "    def test_export_contains_each_page_once(self):",
+      "        pages = {1: ['first'], 2: ['second']}",
+      "        rows = export_records(lambda page: pages.get(page, []))",
+      "        self.assertEqual(rows, ['first', 'second'])"
+    ]
+  },
+  "after": {
+    "paginator.py": [
+      "def fetch_pages(fetch_page):",
+      "    records = []",
+      "    start_page = 2",
+      "    while page := fetch_page(start_page):",
+      "        records.extend(page)",
+      "        start_page += 1",
+      "    return records"
+    ]
+  },
+  "expected": []
+}

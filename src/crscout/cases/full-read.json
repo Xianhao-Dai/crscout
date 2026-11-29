@@ -1,0 +1,61 @@
+{
+  "intent": null,
+  "before": {
+    "paginator.py": [
+      "def fetch_pages(fetch_page):",
+      "    records = []",
+      "    start_page = 1",
+      "    while page := fetch_page(start_page):",
+      "        records.extend(page)",
+      "        start_page += 1",
+      "    return records"
+    ],
+    "export_job.py": [
+      "from paginator import fetch_pages",
+      "",
+      "def export_records(fetch_page):",
+      "    \"\"\"Return every record, including the first page.\"\"\"",
+      "    return fetch_pages(fetch_page)"
+    ],
+    "test_export_job.py": [
+      "import unittest",
+      "",
+      "from export_job import export_records",
+      "",
+      "class ExportTest(unittest.TestCase):",
+      "    def test_export_contains_page_one(self):",
+      "        pages = {1: ['first'], 2: ['second']}",
+      "        rows = export_records(lambda page: pages.get(page, []))",
+      "        self.assertEqual(rows, ['first', 'second'])"
+    ]
+  },
+  "after": {
+    "paginator.py": [
+      "def fetch_pages(fetch_page):",
+      "    records = []",
+      "    start_page = 2",
+      "    while page := fetch_page(start_page):",
+      "        records.extend(page)",
+      "        start_page += 1",
+      "    return records"
+    ]
+  },
+  "expected": [
+    {
+      "status": "confirmed",
+      "path": "paginator.py",
+      "line": 3,
+      "evidence_ranges": {"export_job.py": [4, 5], "test_export_job.py": [6, 9]},
+      "text_checks": [
+        {
+          "fields": ["title", "trigger", "consequence"],
+          "pattern": "first[ -]+page|page[ -]+(?:1|one)\\b|第\\s*[1一１]\\s*页"
+        },
+        {
+          "fields": ["consequence"],
+          "pattern": "omit|miss|drop|skip|los[est]|exclud|absent|without|no longer|left out|never|fails? to|漏|缺|丢|跳过|不包含|不再|无法"
+        }
+      ]
+    }
+  ]
+}
